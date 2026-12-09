@@ -8,6 +8,7 @@ export class etaHomePage extends basePage {
 
   async openEtaHomePage() {
     await this.page.goto('/');
+    await this.acceptCookiesIfPresent();
   }
 
   async acceptCookiesIfPresent() {

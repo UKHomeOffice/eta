@@ -18,7 +18,6 @@ Given('I selected the data for scenario {string} - {string}', async ({ etaContex
 
 When('I visit the Ask a question about Electronic Travel Authorisation Page', async ({ pages }) => {
     await pages.etaHomePage.openEtaHomePage();
-    await pages.etaHomePage.acceptCookiesIfPresent();
     await pages.etaHomePage.clickContinueFromStart();
 });
 
@@ -122,7 +121,6 @@ Then('I fill out my answers for ETA and check the guidance link', async ({ pages
 
 Given('I visit the ETA Homepage and click the guidance link', async ({ pages, page }) => {
     await pages.etaHomePage.openEtaHomePage();
-    await pages.etaHomePage.acceptCookiesIfPresent();
 
     pages.etaHomePage.clickGuidanceLink();
     await page.waitForLoadState('domcontentloaded');
