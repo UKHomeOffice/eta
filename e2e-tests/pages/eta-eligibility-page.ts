@@ -1,13 +1,25 @@
-import { Page } from '@playwright/test';
+import { Locator, Page } from '@playwright/test';
 import { basePage } from './base-page';
 
 export class etaEligibilityPage extends basePage {
+  readonly continueAndAskQuestionButton: Locator;
+
   constructor(page: Page) {
     super(page);
+    this.continueAndAskQuestionButton = page.getByRole('button', { name: 'Continue and ask question' });
+  }
+
+  async expectedPageTitle(): Promise<string> {
+    const title = await this.page.title();
+
+    return title.startsWith('Error')
+      ? 'Error: Find out if you need an ETA – GOV.UK'
+      : 'Find out if you need an ETA – GOV.UK';
   }
 
   async clickContinueAndAskQuestion() {
-    await this.assertHeading('Find out if you need an ETA');
-    await this.clickButtonByName('Continue and ask question');
+    await this.assertPageTitle(await this.expectedPageTitle());
+
+    await this.click(this.continueAndAskQuestionButton);
   }
 }

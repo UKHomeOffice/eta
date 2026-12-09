@@ -5,6 +5,7 @@ import { getEtaScenarioData } from '../utility-helper/eta-test-data';
 export const { Given, When, Then } = createBdd(test);
 
 const ETA_GUIDANCE_URL = 'https://www.gov.uk/eta';
+
 Given('Test data has been created for {string} scenarios', async ({ etaContext }, serviceName: string) => {
     if (serviceName !== 'ETA') {
         throw new Error(`Unsupported service data set: ${serviceName}`);
