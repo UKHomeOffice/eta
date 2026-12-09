@@ -1,7 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 import { basePage } from './base-page';
 
-export class etaApplicationSubmittedPage extends basePage {
+export class etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted extends basePage {
   readonly yesRadio: Locator;
   readonly noRadio: Locator;
 

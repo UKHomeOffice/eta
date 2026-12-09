@@ -1,17 +1,15 @@
 import { Locator, Page } from '@playwright/test';
 import { basePage } from './base-page';
 
-export class etaQuestionAboutSubmittedPage extends basePage {
-  readonly notReceivedConfirmationEmailRadio: Locator;
-  readonly notReceivedDecisionRadio: Locator;
-  readonly decisionOnEtaRadio: Locator;
+export class etaWhatIsYourQuestionAboutNotSubmitted extends basePage {
+  readonly needEtaRadio: Locator;
+  readonly applyingForEtaRadio: Locator;
   readonly somethingElseRadio: Locator;
 
   constructor(page: Page) {
     super(page);
-    this.notReceivedConfirmationEmailRadio = page.getByRole('radio', { name: 'I have not received a confirmation email' });
-    this.notReceivedDecisionRadio = page.getByRole('radio', { name: 'I have not received a decision' });
-    this.decisionOnEtaRadio = page.getByRole('radio', { name: 'Question about the decision on my ETA' });
+    this.needEtaRadio = page.getByRole('radio', { name: 'Do I need an ETA?' });
+    this.applyingForEtaRadio = page.getByRole('radio', { name: 'Applying for an ETA' });
     this.somethingElseRadio = page.getByRole('radio', { name: 'Something else' });
   }
 
@@ -23,7 +21,7 @@ export class etaQuestionAboutSubmittedPage extends basePage {
       : 'What is your question about? - Ask a question about ETA – GOV.UK';
   }
 
-  async answerQuestionAboutSubmitted(option: string) {
+  async answerQuestionAboutNotSubmitted(option: string) {
     await this.assertPageTitle(await this.expectedPageTitle());
     
     await this.clickRadioByLabel(option);

@@ -1,7 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 import { basePage } from './base-page';
 
-export class etaHomePage extends basePage {
+export class etaAskAQuestionAboutElectronicTravelAuthorisation extends basePage {
   readonly continueButton: Locator;
   readonly etaGuidanceLink: Locator;
   readonly acceptCookiesButton: Locator;

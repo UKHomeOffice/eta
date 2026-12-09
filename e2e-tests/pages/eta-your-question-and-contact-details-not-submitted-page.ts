@@ -1,7 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 import { basePage } from './base-page';
 
-export class etaQuestionAndContactDetailsNotSubmittedPage extends basePage {
+export class etaYourQuestionAndContactDetailsNotSubmitted extends basePage {
   readonly question: Locator;
   readonly fullName: Locator;
   readonly emailAddress: Locator;

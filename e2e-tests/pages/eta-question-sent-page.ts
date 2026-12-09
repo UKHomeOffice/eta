@@ -1,7 +1,7 @@
 import { Locator, Page, expect } from '@playwright/test';
 import { basePage } from './base-page';
 
-export class etaConfirmationPage extends basePage {
+export class etaQuestionSent extends basePage {
   readonly confirmationHeading: Locator;
 
   constructor(page: Page) {

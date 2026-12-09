@@ -1,7 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 import { basePage } from './base-page';
 
-export class etaEligibilityPage extends basePage {
+export class etaFindOutIfYouNeedAnEta extends basePage {
   readonly continueAndAskQuestionButton: Locator;
 
   constructor(page: Page) {

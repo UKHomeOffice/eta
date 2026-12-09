@@ -1,7 +1,7 @@
 import { Locator, Page } from '@playwright/test';
 import { basePage } from './base-page';
 
-export class etaHowAreYouApplyingPage extends basePage {
+export class etaHowDidYouApplyForYourEta extends basePage {
   readonly androidAppRadio: Locator;
   readonly iphoneAppRadio: Locator;
   readonly onlineRadio: Locator;
@@ -17,13 +17,13 @@ export class etaHowAreYouApplyingPage extends basePage {
     const title = await this.page.title();
 
     return title.startsWith('Error')
-      ? 'Error: How are you applying for your ETA? – GOV.UK'
-      : 'How are you applying for your ETA? – GOV.UK';
+      ? 'Error: How did you apply for your ETA? – GOV.UK'
+      : 'How did you apply for your ETA? – GOV.UK';
   }
 
-  async answerHowAreYouApplying(option: string) {
+  async answerHowDidYouApply(option: string) {
     await this.assertPageTitle(await this.expectedPageTitle());
-
+    
     await this.clickRadioByLabel(option);
     await this.clickContinueButton();
   }
