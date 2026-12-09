@@ -3,11 +3,12 @@ import { expect, Locator, Page } from '@playwright/test';
 export class basePage {
   readonly page: Page;
   readonly continueButton: Locator;
-
+  readonly headerText: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.continueButton = page.locator("input[value='Continue']");
+    this.headerText = page.locator('h1');
   }
 
   async assertPageTitle(title: string) {

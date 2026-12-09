@@ -24,3 +24,11 @@ $ yarn run start:dev
 ```
 Then visit: [http://localhost:8080/](http://localhost:8080/)
 
+### ETA E2E tests
+
+Set `SAS_HOF_EMAIL` in the environment or `.env` before running `yarn test:e2e`.
+The journeys in [eta.step.ts](e2e-tests/steps/eta.step.ts) use explicit cases
+matching the scenario IDs and descriptions in [eta.feature](e2e-tests/features/eta.feature).
+Scenarios 1–7 submit a question; scenario 8 checks the guidance link without submitting.
+Shared contact-details types are defined in [eta-types.ts](e2e-tests/utility-helper/eta-types.ts).
+

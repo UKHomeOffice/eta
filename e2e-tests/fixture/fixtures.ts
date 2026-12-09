@@ -13,7 +13,6 @@ import { etaQuestionAppPage } from '../pages/eta-question-app-page';
 import { etaQuestionAndContactDetailsNotSubmittedPage } from '../pages/eta-question-and-contact-details-not-submitted-page';
 import { etaCheckYourAnswersPage } from '../pages/eta-check-your-answers-page';
 import { etaConfirmationPage } from '../pages/eta-confirmation-page';
-import { EtaScenarioData } from '../utility-helper/eta-test-data';
 
 type Pages = {
   basePage: basePage;
@@ -32,12 +31,7 @@ type Pages = {
   etaConfirmationPage: etaConfirmationPage;
 };
 
-type EtaContext = {
-  serviceName?: string;
-  scenarioData?: EtaScenarioData;
-};
-
-export const test = base.extend<{ pages: Pages; etaContext: EtaContext }>({
+export const test = base.extend<{ pages: Pages }>({
   pages: async ({ page }, use) => {
     await use({
       basePage: new basePage(page),
@@ -55,9 +49,6 @@ export const test = base.extend<{ pages: Pages; etaContext: EtaContext }>({
       etaCheckYourAnswersPage: new etaCheckYourAnswersPage(page),
       etaConfirmationPage: new etaConfirmationPage(page)
     });
-  },
-  etaContext: async ({}, use) => {
-    await use({});
   }
 });
 

@@ -1,6 +1,5 @@
 import { Locator, Page } from '@playwright/test';
 import { basePage } from './base-page';
-import { EtaScenarioData } from '../utility-helper/eta-test-data';
 
 export class etaQuestionAndContactDetailsNotSubmittedPage extends basePage {
   readonly question: Locator;
@@ -28,25 +27,25 @@ export class etaQuestionAndContactDetailsNotSubmittedPage extends basePage {
       : 'Your question and contact details – GOV.UK';
   }
 
-  async completeForm(data: EtaScenarioData) {
+  async completeForm(questionText: string, emailAddress: string, fullName: string, etaReferenceNumber?: string, passportNumber?: string) {
     await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.assertHeading('Your question and contact details');
-    await this.type(this.question, data.questionText);
-    await this.type(this.fullName, data.fullName);
-    await this.type(this.emailAddress, data.emailAddress);
-    await this.type(this.passportNumber, data.passportNumber ?? '');
+    await this.type(this.question, questionText);
+    await this.type(this.fullName, fullName);
+    await this.type(this.emailAddress, emailAddress);
+    await this.type(this.passportNumber, passportNumber ?? '');
     await this.clickContinueButton();
   }
 
-  async completeFormAndClickGuidanceLink(data: EtaScenarioData) {
+  async completeFormAndClickGuidanceLink(questionText: string, emailAddress: string, fullName: string, etaReferenceNumber?: string, passportNumber?: string) {
     await this.assertPageTitle(await this.expectedPageTitle());
 
     await this.assertHeading('Your question and contact details');
-    await this.type(this.question, data.questionText);
-    await this.type(this.fullName, data.fullName);
-    await this.type(this.emailAddress, data.emailAddress);
-    await this.type(this.passportNumber, data.passportNumber ?? '');
+    await this.type(this.question, questionText);
+    await this.type(this.fullName, fullName);
+    await this.type(this.emailAddress, emailAddress);
+    await this.type(this.passportNumber, passportNumber ?? '');
     await this.click(this.guidanceLink);
   }
 }

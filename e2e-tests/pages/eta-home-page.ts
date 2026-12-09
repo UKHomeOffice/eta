@@ -3,14 +3,14 @@ import { basePage } from './base-page';
 
 export class etaHomePage extends basePage {
   readonly continueButton: Locator;
-  readonly guidanceLink: Locator;
+  readonly etaGuidanceLink: Locator;
   readonly acceptCookiesButton: Locator;
   readonly hideCookiesMessageButton: Locator;
 
   constructor(page: Page) {
     super(page);
     this.continueButton = page.getByRole('button', { name: /^Continue$/i });
-    this.guidanceLink = page.getByRole('link', { name: /ETA guidance on GOV\.UK/i });
+    this.etaGuidanceLink = page.getByRole('link', { name: /ETA guidance on GOV\.UK/i });
     this.acceptCookiesButton = page.locator('#accept-cookies-button');
     this.hideCookiesMessageButton = page.locator('#hide-accept-cookie-banner');
   }
@@ -43,8 +43,8 @@ export class etaHomePage extends basePage {
     await this.click(this.continueButton);
   }
 
-  async clickGuidanceLink() {
-    await this.guidanceLink.click();
+  async clickOnEtaGuidanceLink() {
+    await this.etaGuidanceLink.click();
   }
 
 }
