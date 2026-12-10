@@ -1,32 +1,28 @@
-@EtaRegression
-@EtaRegressionCI
+@EtaRegression @EtaRegressionCI
 Feature: ETA - Electronic Travel Authorisation
 
-  Background:
-    Given Test data has been created for "ETA" scenarios
-
-  @RegressionEtaEvcFmrAndLmrCI
   Scenario Outline: ETA - Electronic Travel Authorisation - E2E
-    Given I selected the data for scenario "<Scenario ID>" - "<Description>"
-    When I visit the Ask a question about Electronic Travel Authorisation Page
-    Then I fill out my answers for ETA and submit form
+    Given I visit the Ask a question about Electronic Travel Authorisation Page
+    And I select the Continue button on the Ask a question about Electronic Travel Authorisation Page
+    When I fill out the answers to ETA form pertaining to "<Description>"
+    Then I am navigated to "Question submitted" page
 
     Examples:
-      | Scenario ID | Description                                        |
-      | 1           | Not received confirmation email                    |
-      | 2           | Not received decision                              |
-      | 3           | Question about decision                            |
-      | 4           | Do I need ETA                                      |
-      | 5           | Applying for ETA on iPhone, question scanning chip |
-      | 6           | Applying for ETA online                            |
-      | 7           | Question about something else                      |
+      | Description                                        |
+      | Not received confirmation email                    |
+      | Not received decision                              |
+      | Question about decision                            |
+      | Do I need ETA                                      |
+      | Applying for ETA on iPhone, question scanning chip |
+      | Applying for ETA online                            |
+      | Question about something else                      |
 
-  @ETA-0008
-  Scenario: ETA-0008 - Electronic Travel Authorisation - Applying for ETA on iPhone, question paying for application
-    Given I selected the data for scenario "8" - "Applying for ETA on iPhone, question paying for application"
-    When I visit the Ask a question about Electronic Travel Authorisation Page
-    Then I fill out my answers for ETA and check the guidance link
+  Scenario: Verify that users are able to navigate to the ETA guidance page from 'Your question and contact details' page
+    Given I visit the Ask a question about Electronic Travel Authorisation Page
+    And I select the Continue button on the Ask a question about Electronic Travel Authorisation Page
+    When I fill out the ETA form to page 'Your question and contact details' and then click the ETA guidance link
+    Then I am navigated to electronic travel authorisation ETA page with url "https://www.gov.uk/eta"
 
-  @ETA-0009
-  Scenario: ETA-0009 - Electronic Travel Authorisation - click guidance link
+  Scenario: Verify that users are able to navigate to the ETA guidance page from the ETA homepage
     Given I visit the ETA Homepage and click the guidance link
+    Then I am navigated to electronic travel authorisation ETA page with url "https://www.gov.uk/eta"
