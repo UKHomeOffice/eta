@@ -32,3 +32,12 @@ matching the scenario IDs and descriptions in [eta.feature](e2e-tests/features/e
 Scenarios 1–7 submit a question; scenario 8 checks the guidance link without submitting.
 Shared contact-details types are defined in [eta-types.ts](e2e-tests/utility-helper/eta-types.ts).
 
+#### Validation tests
+
+[eta-validation.feature](e2e-tests/features/eta-validation.feature) follows the LMR
+validation format: check errors on a page, supply valid answers and continue through
+the journey. It covers required radio pages, both contact-details forms, and invalid
+email addresses. These tests stop at the check-your-answers page without sending
+a question.
+
+Run only validation scenarios with `yarn test:e2e --grep @EtaValidation`.

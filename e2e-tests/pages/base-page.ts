@@ -4,11 +4,15 @@ export class basePage {
   readonly page: Page;
   readonly continueButton: Locator;
   readonly headerText: Locator;
+  readonly thereIsAProblemText: Locator;
+  readonly errorSummaryList: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.continueButton = page.locator("input[value='Continue']");
     this.headerText = page.locator('h1');
+    this.thereIsAProblemText = page.locator('#error-summary-title');
+    this.errorSummaryList = page.locator("[class='govuk-list govuk-error-summary__list']");
   }
 
   async assertPageTitle(title: string) {
@@ -44,10 +48,25 @@ export class basePage {
     await this.page.locator(`input[type='submit'][value='${buttonName}']`).first().click();
   }
 
-  async clickRadioByLabel(optionLabel: string) {
-    const radio = this.page.getByRole('radio', { name: optionLabel });
-    await radio.check();
+  async selectRadioOrCheckboxOptionWithText(text: string) {
+    await this.page.getByRole('radio', { name: text.trim(), exact: false })
+      .or(this.page.getByRole('checkbox', { name: text.trim(), exact: false })).check();
   }
 
+  async getThereIsAProblemTextErrorText(): Promise<string | null> {
+    return await this.thereIsAProblemText.textContent();
+  }
 
+  async getErrorSummaryListText(): Promise<string | null> {
+    return await this.errorSummaryList.textContent();
+  }
+
+  generateRandomAlphabetString(length: number): string {
+    if (!Number.isSafeInteger(length) || length < 0) throw new Error(`Invalid random string length: ${length}`);
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    return Array.from({ length }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+  }
+  generateRandomAlphabetCharacters(charSize: string): string {
+    return this.generateRandomAlphabetString(Number.parseInt(charSize, 10));
+  }
 }

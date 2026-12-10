@@ -24,7 +24,7 @@ export class etaWhatIsYourQuestionAboutNotSubmitted extends basePage {
   async answerQuestionAboutNotSubmitted(option: string) {
     await this.assertPageTitle(await this.expectedPageTitle());
     
-    await this.clickRadioByLabel(option);
+    await this.selectRadioOrCheckboxOptionWithText(option);
     await this.clickContinueButton();
   }
 }

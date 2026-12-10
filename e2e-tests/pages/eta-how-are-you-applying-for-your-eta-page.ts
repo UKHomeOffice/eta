@@ -24,7 +24,7 @@ export class etaHowAreYouApplyingForYourEta extends basePage {
   async answerHowAreYouApplying(option: string) {
     await this.assertPageTitle(await this.expectedPageTitle());
 
-    await this.clickRadioByLabel(option);
+    await this.selectRadioOrCheckboxOptionWithText(option);
     await this.clickContinueButton();
   }
 }
