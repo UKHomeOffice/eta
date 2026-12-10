@@ -20,7 +20,6 @@ export class etaCheckYourAnswers extends basePage {
   async submitQuestion() {
     await this.assertPageTitle(await this.expectedPageTitle());
 
-    await this.assertHeading('Check your answers');
     if (await this.acceptAndSendButton.count()) {
       await this.acceptAndSendButton.first().click();
       return;

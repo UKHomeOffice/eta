@@ -7,6 +7,9 @@ export const { Given, When, Then } = createBdd(test);
 
 Given('I visit the Ask a question about Electronic Travel Authorisation Page', async ({ pages }) => {
     await pages.etaAskAQuestionAboutElectronicTravelAuthorisation.openEtaHomePage();
+});
+
+Given('I select the Continue button on the Ask a question about Electronic Travel Authorisation Page', async ({ pages }) => {
     await pages.etaAskAQuestionAboutElectronicTravelAuthorisation.clickContinueFromStart();
 });
 
@@ -87,7 +90,7 @@ Then('I am navigated to electronic travel authorisation ETA page with url {strin
 
 
 //*********************************************************** Validation bdd start from here **************************************************************** */
-When('I choose to navigate to {string} page for ETA', async ({ pages }, pageTitle: string) => {
+When('I choose to navigate to {string} page', async ({ pages }, pageTitle: string) => {
     switch (pageTitle) {
         case 'Is your question about an ETA application that has been submitted?':
             break;
@@ -150,7 +153,7 @@ Then('I should see {string} error summary', async ({ pages }, expectedErrorMessa
     expect(actualErrorArray).toEqual(expectedErrorArray);
 });
 
-When('I select {string} on the {string} page for ETA', async ({ pages }, option: string, pageTitle: string) => {
+When('I select {string} on the {string} page', async ({ pages }, option: string, pageTitle: string) => {
     switch (pageTitle) {
         case 'Is your question about an ETA application that has been submitted?':
             await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(option);

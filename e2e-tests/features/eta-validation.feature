@@ -3,6 +3,7 @@ Feature: ETA - Form validation
 
   Background:
     Given I visit the Ask a question about Electronic Travel Authorisation Page
+    And I select the Continue button on the Ask a question about Electronic Travel Authorisation Page
 #
 
   Scenario: Validate the submitted application journey
@@ -10,17 +11,17 @@ Feature: ETA - Form validation
     When I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select yes if your question is about an ETA that has been submitted" error summary
-    When I select "Yes" on the "Is your question about an ETA application that has been submitted?" page for ETA
+    When I select "Yes" on the "Is your question about an ETA application that has been submitted?" page
     # What is your question about?
     And I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select what your question is about" error summary
-    When I select "I have not received a confirmation email" on the "What is your question about? (submitted)" page for ETA
+    When I select "I have not received a confirmation email" on the "What is your question about? (submitted)" page
     # How did you apply for your ETA?
     And I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select how you applied for your ETA" error summary
-    When I select "Online" on the "How did you apply for your ETA?" page for ETA
+    When I select "Online" on the "How did you apply for your ETA?" page
     # Your question and contact details
     And I select continue
     Then I should see "There is a problem" error message displayed
@@ -43,23 +44,23 @@ Feature: ETA - Form validation
 #
 
   Scenario: Validate the not submitted application journey using the app
-    When I select "No" on the "Is your question about an ETA application that has been submitted?" page for ETA
+    When I select "No" on the "Is your question about an ETA application that has been submitted?" page
     # What is your question about?
     And I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select what your question is about" error summary
-    When I select "Applying for an ETA" on the "What is your question about? (not submitted)" page for ETA
+    When I select "Applying for an ETA" on the "What is your question about? (not submitted)" page
     # How are you applying for your ETA?
     And I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select how you are applying for your ETA" error summary
-    When I select "UK ETA app on iPhone" on the "How are you applying for your ETA?" page for ETA
+    When I select "UK ETA app on iPhone" on the "How are you applying for your ETA?" page
     Then I am on the "/question-app" ETA page
     # Which part of the ETA application is your question about?
     When I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select which part of the application your question is about" error summary
-    When I select "Scanning the chip in my passport" on the "Which part of the ETA application is your question about? (app)" page for ETA
+    When I select "Scanning the chip in my passport" on the "Which part of the ETA application is your question about? (app)" page
     # Your question and contact details
     And I select continue
     Then I should see "There is a problem" error message displayed
@@ -80,12 +81,12 @@ Feature: ETA - Form validation
 #
 
   Scenario: Validate the online application question page
-    When I select "No" on the "Is your question about an ETA application that has been submitted?" page for ETA
-    And I select "Applying for an ETA" on the "What is your question about? (not submitted)" page for ETA
-    And I select "Online" on the "How are you applying for your ETA?" page for ETA
+    When I select "No" on the "Is your question about an ETA application that has been submitted?" page
+    And I select "Applying for an ETA" on the "What is your question about? (not submitted)" page
+    And I select "Online" on the "How are you applying for your ETA?" page
     Then I am on the "/question-online" ETA page
     When I select continue
     Then I should see "There is a problem" error message displayed
     And I should see "Select which part of the application your question is about" error summary
-    When I select "Paying for my application" on the "Which part of the ETA application is your question about? (online)" page for ETA
+    When I select "Paying for my application" on the "Which part of the ETA application is your question about? (online)" page
     Then I am on the "/details-not-submitted" ETA page

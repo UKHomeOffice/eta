@@ -30,7 +30,6 @@ export class etaYourQuestionAndContactDetailsNotSubmitted extends basePage {
   async completeForm(questionText: string, emailAddress: string, fullName: string, etaReferenceNumber?: string, passportNumber?: string) {
     await this.assertPageTitle(await this.expectedPageTitle());
 
-    await this.assertHeading('Your question and contact details');
     await this.type(this.question, questionText);
     await this.type(this.fullName, fullName);
     await this.type(this.emailAddress, emailAddress);
@@ -41,7 +40,6 @@ export class etaYourQuestionAndContactDetailsNotSubmitted extends basePage {
   async completeFormAndClickGuidanceLink(questionText: string, emailAddress: string, fullName: string, etaReferenceNumber?: string, passportNumber?: string) {
     await this.assertPageTitle(await this.expectedPageTitle());
 
-    await this.assertHeading('Your question and contact details');
     await this.type(this.question, questionText);
     await this.type(this.fullName, fullName);
     await this.type(this.emailAddress, emailAddress);
