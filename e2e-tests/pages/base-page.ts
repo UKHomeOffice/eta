@@ -1,25 +1,64 @@
 import { expect, Locator, Page } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 export class basePage {
   readonly page: Page;
+  readonly continueButton: Locator;
+  readonly headerText: Locator;
+  readonly thereIsAProblemText: Locator;
+  readonly errorSummaryList: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.continueButton = page.locator("input[value='Continue']");
+    this.headerText = page.locator('h1');
+    this.thereIsAProblemText = page.locator('#error-summary-title');
+    this.errorSummaryList = page.locator("[class='govuk-list govuk-error-summary__list']");
   }
 
+  async assertPageTitle(title: string) {
+    await expect(this.page).toHaveTitle(title);
+  }
+
+
+  async assertAccessibility() {
+    const results = await this.scanForAccessibilityIssues();
+    // Record violations without stopping the test; it still fails in the final report.That what the expect.soft does.
+    // Format violation details as JSON with two-space indentation for readability.
+    expect.soft(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+  }
+
+  async scanForAccessibilityIssues() {
+    await this.page.waitForLoadState('load');
+    await expect(this.headerText).toBeVisible();
+
+    return new AxeBuilder({ page: this.page })
+      // Runs axe in legacy mode: analyses/scans the current page context, without opening a new page
+      .setLegacyMode()
+      .withTags([
+        'wcag2a',
+        'wcag2aa',
+      ])
+      .analyze();
+  }
+  
   async assertHeading(headingText: string) {
     await expect(this.page.getByRole('heading', { level: 1, name: headingText })).toBeVisible();
   }
 
-  async clickContinue() {
-    const continueButton = this.page.getByRole('button', { name: /^Continue$/i });
-    if (await continueButton.count()) {
-      await continueButton.first().click();
-      return;
-    }
+  async click(locator: Locator) {
+    await locator.click();
+  }
 
-    const continueInput = this.page.locator("input[type='submit'][value='Continue']");
-    await continueInput.click();
+  // Generic type
+  async type(locator: Locator, text: string) {
+    await locator.clear();
+    await locator.fill(text);
+    await this.page.keyboard.press('Tab');
+  }
+
+  async clickContinueButton() {
+    await this.click(this.continueButton);
   }
 
   async clickButtonByName(buttonName: string) {
@@ -32,44 +71,25 @@ export class basePage {
     await this.page.locator(`input[type='submit'][value='${buttonName}']`).first().click();
   }
 
-  async clickRadioByLabel(optionLabel: string) {
-    const radio = this.page.getByRole('radio', { name: optionLabel });
-    await radio.check();
+  async selectRadioOrCheckboxOptionWithText(text: string) {
+    await this.page.getByRole('radio', { name: text.trim(), exact: false })
+      .or(this.page.getByRole('checkbox', { name: text.trim(), exact: false })).check();
   }
 
-  async fillByLabel(label: string | RegExp, value: string) {
-    if (!value) {
-      return;
-    }
-
-    const byLabel = this.page.getByLabel(label).first();
-    if (await byLabel.count()) {
-      await byLabel.fill(value);
-      return;
-    }
-
-    await this.page.getByRole('textbox', { name: label }).first().fill(value);
+  async getThereIsAProblemTextErrorText(): Promise<string | null> {
+    return await this.thereIsAProblemText.textContent();
   }
 
-  async fillTextAreaByLabel(label: string | RegExp, value: string) {
-    const byLabel = this.page.getByLabel(label).first();
-    if (await byLabel.count()) {
-      await byLabel.fill(value);
-      return;
-    }
-
-    await this.page.getByRole('textbox', { name: label }).first().fill(value);
+  async getErrorSummaryListText(): Promise<string | null> {
+    return await this.errorSummaryList.textContent();
   }
 
-  async clickLink(linkText: string | RegExp) {
-    await this.page.getByRole('link', { name: linkText }).click();
+  generateRandomAlphabetString(length: number): string {
+    if (!Number.isSafeInteger(length) || length < 0) throw new Error(`Invalid random string length: ${length}`);
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    return Array.from({ length }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
   }
-
-  async expectUrlToContain(path: string) {
-    await expect(this.page).toHaveURL(new RegExp(`${path}$`));
-  }
-
-  get heading(): Locator {
-    return this.page.getByRole('heading', { level: 1 });
+  generateRandomAlphabetCharacters(charSize: string): string {
+    return this.generateRandomAlphabetString(Number.parseInt(charSize, 10));
   }
 }

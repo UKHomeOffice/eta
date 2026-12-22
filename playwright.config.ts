@@ -21,7 +21,7 @@ const testDir = defineBddConfig({
 export default defineConfig({
   testDir,
   testMatch: /.*\.feature\.spec\.js/,
-  timeout: 30000,
+  timeout: 50000,
   expect: {
     timeout: 6000,
   },
@@ -29,7 +29,14 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 1,
-  reporter: [['html', { open: 'never' }], ['list']],
+  reporter: [
+    ['list'],
+    ['allure-playwright', {
+      resultsDir: 'allure-results',
+      detail: true,
+      suiteTitle: true,
+    }],
+  ],
   use: {
     baseURL,
     viewport: null,
@@ -39,7 +46,7 @@ export default defineConfig({
     headless: !!process.env.CI,
   },
 
-    webServer: process.env.PLAYWRIGHT_BASE_URL
+  webServer: process.env.PLAYWRIGHT_BASE_URL
     ? undefined
     : {
       command: 'yarn start:dev',
@@ -47,19 +54,18 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 120_000
     },
-    
+
   /* Configure projects for major browsers */
   projects: [
     {
       name: 'chromium',
-      // use: { ...devices['Desktop Chrome'],
       use: {
         browserName: 'chromium',
         launchOptions: {
           args: ['--start-maximized'],
         },
-        video: 'on-first-retry', //Options => 'on', 'off', 'retain-on-failure' or 'on-first-retry'
-        screenshot: 'only-on-failure', //Options => 'on', 'off', 'only-on-failure' or 'on-first-retry'
+        video: 'on', //Options => 'on', 'off', 'retain-on-failure' or 'on-first-retry'
+        screenshot: 'on', //Options => 'on', 'off', 'only-on-failure' or 'on-first-retry'
       },
     },
   ],

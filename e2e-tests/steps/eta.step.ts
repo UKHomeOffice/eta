@@ -1,130 +1,215 @@
 import { createBdd } from 'playwright-bdd';
-import { test } from '../fixture/fixtures';
-import { getEtaScenarioData } from '../utility-helper/eta-test-data';
+import type { DataTable } from 'playwright-bdd';
+import { expect, test } from '../fixture/fixtures';
+import { ConstantsLib as c } from '../utility-helper/constants-lib';
 
 export const { Given, When, Then } = createBdd(test);
 
-const ETA_GUIDANCE_URL = 'https://www.gov.uk/eta';
-Given('Test data has been created for {string} scenarios', async ({ etaContext }, serviceName: string) => {
-    if (serviceName !== 'ETA') {
-        throw new Error(`Unsupported service data set: ${serviceName}`);
-    }
-    etaContext.serviceName = serviceName;
+Given('I visit the Ask a question about Electronic Travel Authorisation Page', async ({ pages }) => {
+    await pages.etaAskAQuestionAboutElectronicTravelAuthorisation.openEtaHomePage();
 });
 
-Given('I selected the data for scenario {string} - {string}', async ({ etaContext }, scenarioId: string, description: string) => {
-    etaContext.scenarioData = getEtaScenarioData(scenarioId, description);
-});
-
-When('I visit the Ask a question about Electronic Travel Authorisation Page', async ({ pages }) => {
-    await pages.etaHomePage.openEtaHomePage();
-    await pages.etaHomePage.acceptCookiesIfPresent();
-    await pages.etaHomePage.clickContinueFromStart();
-});
-
-Then('I fill out my answers for ETA and submit form', async ({ pages, etaContext }) => {
-    const data = etaContext.scenarioData;
-    if (!data) {
-        throw new Error('No ETA scenario data selected.');
-    }
-
-    await pages.etaApplicationSubmittedPage.answerQuestionSubmitted(data.applicationSubmitted);
-
-    if (data.applicationSubmitted === 'Yes') {
-        if (!data.yesQuestionAbout) {
-            throw new Error('Missing yes-question option for submitted flow.');
-        }
-
-        await pages.etaQuestionAboutSubmittedPage.answerQuestionAboutSubmitted(data.yesQuestionAbout);
-
-        if (data.yesQuestionAbout !== 'Question about the decision on my ETA') {
-            if (!data.howAppliedForEta) {
-                throw new Error('Missing "how did you apply" option for submitted flow.');
-            }
-            await pages.etaHowDidYouApplyPage.answerHowDidYouApply(data.howAppliedForEta);
-        }
-
-        await pages.etaQuestionAndContactDetailsSubmittedPage.completeForm(data);
-        await pages.etaCheckYourAnswersPage.submitQuestion();
-        await pages.etaConfirmationPage.assertQuestionSubmitted();
-        return;
-    }
-
-    if (!data.noQuestionAbout) {
-        throw new Error('Missing no-question option for not-submitted flow.');
-    }
-
-    await pages.etaQuestionAboutNotSubmittedPage.answerQuestionAboutNotSubmitted(data.noQuestionAbout);
-
-    if (data.noQuestionAbout === 'Applying for an ETA') {
-        if (!data.howApplyingForEta) {
-            throw new Error('Missing "how are you applying" option for not-submitted flow.');
-        }
-
-        await pages.etaHowAreYouApplyingPage.answerHowAreYouApplying(data.howApplyingForEta);
-
-        if (data.howApplyingForEta === 'Online') {
-            if (!data.questionOnlineOption) {
-                throw new Error('Missing question-online option for not-submitted flow.');
-            }
-            await pages.etaQuestionOnlinePage.answerQuestionOnline(data.questionOnlineOption);
-        } else {
-            if (!data.questionAppOption) {
-                throw new Error('Missing question-app option for not-submitted flow.');
-            }
-            await pages.etaQuestionAppPage.answerQuestionApp(data.questionAppOption);
-        }
-    } else if (data.noQuestionAbout === 'Do I need an ETA?') {
-        await pages.etaEligibilityPage.clickContinueAndAskQuestion();
-    }
-
-    await pages.etaQuestionAndContactDetailsNotSubmittedPage.completeForm(data);
-    await pages.etaCheckYourAnswersPage.submitQuestion();
-    await pages.etaConfirmationPage.assertQuestionSubmitted();
-});
-
-Then('I fill out my answers for ETA and check the guidance link', async ({ pages, etaContext, page }) => {
-    const data = etaContext.scenarioData;
-    if (!data) {
-        throw new Error('No ETA scenario data selected.');
-    }
-
-    await pages.etaApplicationSubmittedPage.answerQuestionSubmitted(data.applicationSubmitted);
-
-    if (!data.noQuestionAbout || data.noQuestionAbout !== 'Applying for an ETA') {
-        throw new Error('Guidance-link journey expects "Applying for an ETA" path.');
-    }
-
-    await pages.etaQuestionAboutNotSubmittedPage.answerQuestionAboutNotSubmitted(data.noQuestionAbout);
-
-    if (!data.howApplyingForEta) {
-        throw new Error('Missing "how are you applying" option for guidance-link flow.');
-    }
-
-    await pages.etaHowAreYouApplyingPage.answerHowAreYouApplying(data.howApplyingForEta);
-
-    if (data.howApplyingForEta === 'Online') {
-        if (!data.questionOnlineOption) {
-            throw new Error('Missing question-online option for guidance-link flow.');
-        }
-        await pages.etaQuestionOnlinePage.answerQuestionOnline(data.questionOnlineOption);
-    } else {
-        if (!data.questionAppOption) {
-            throw new Error('Missing question-app option for guidance-link flow.');
-        }
-        await pages.etaQuestionAppPage.answerQuestionApp(data.questionAppOption);
-    }
-
-    await pages.etaQuestionAndContactDetailsNotSubmittedPage.completeFormAndClickGuidanceLink(data);
-    await page.waitForLoadState('domcontentloaded');
-    await test.expect(page).toHaveURL(ETA_GUIDANCE_URL);
+Given('I select the Continue button on the Ask a question about Electronic Travel Authorisation Page', async ({ pages }) => {
+    await pages.etaAskAQuestionAboutElectronicTravelAuthorisation.clickContinueFromStart();
 });
 
 Given('I visit the ETA Homepage and click the guidance link', async ({ pages, page }) => {
-    await pages.etaHomePage.openEtaHomePage();
-    await pages.etaHomePage.acceptCookiesIfPresent();
+    await pages.etaAskAQuestionAboutElectronicTravelAuthorisation.openEtaHomePage();
+    await pages.etaAskAQuestionAboutElectronicTravelAuthorisation.clickOnEtaGuidanceLink();
+});
 
-    pages.etaHomePage.clickGuidanceLink();
-    await page.waitForLoadState('domcontentloaded');
-    await test.expect(page).toHaveURL(ETA_GUIDANCE_URL);
+When('I fill out the answers to ETA form pertaining to {string}', async ({ pages }, scenarioDescription: string) => {
+    switch (scenarioDescription) {
+        case 'Not received confirmation email':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.YES);
+            await pages.etaWhatIsYourQuestionAboutSubmitted.answerQuestionAboutSubmitted('I have not received a confirmation email');
+            await pages.etaHowDidYouApplyForYourEta.answerHowDidYouApply(c.APPLY_USING_IPHONE);
+            await pages.etaYourQuestionAndContactDetailsSubmitted.completeForm(c.QUESTION_TEXT, c.SAS_HOF_EMAIL, c.FULL_NAME, c.ETA_REFERENCE_NUMBER, c.PASSPORT_NUMBER);
+            break;
+        case 'Not received decision':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.YES);
+            await pages.etaWhatIsYourQuestionAboutSubmitted.answerQuestionAboutSubmitted('I have not received a decision');
+            await pages.etaHowDidYouApplyForYourEta.answerHowDidYouApply(c.APPLY_ONLINE);
+            await pages.etaYourQuestionAndContactDetailsSubmitted.completeForm(c.QUESTION_TEXT, c.SAS_HOF_EMAIL, c.FULL_NAME, c.ETA_REFERENCE_NUMBER);
+            break;
+        case 'Question about decision':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.YES);
+            await pages.etaWhatIsYourQuestionAboutSubmitted.answerQuestionAboutSubmitted('Question about the decision on my ETA');
+            await pages.etaYourQuestionAndContactDetailsSubmitted.completeForm(c.QUESTION_TEXT, c.SAS_HOF_EMAIL, c.FULL_NAME, c.ETA_REFERENCE_NUMBER);
+            break;
+        case 'Do I need ETA':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+            await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted('Do I need an ETA?');
+            await pages.etaFindOutIfYouNeedAnEta.clickContinueAndAskQuestion();
+            await pages.etaYourQuestionAndContactDetailsNotSubmitted.completeForm(c.QUESTION_TEXT, c.SAS_HOF_EMAIL, c.FULL_NAME, c.ETA_REFERENCE_NUMBER);
+            break;
+        case 'Applying for ETA on iPhone, question scanning chip':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+            await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted('Applying for an ETA');
+            await pages.etaHowAreYouApplyingForYourEta.answerHowAreYouApplying(c.APPLY_USING_IPHONE);
+            await pages.etaWhichPartOfTheEtaApplicationIsYourQuestionAboutApp.answerQuestionApp(c.QUESTION_SCANNING_PASSPORT_CHIP);
+            await pages.etaYourQuestionAndContactDetailsNotSubmitted.completeForm(c.QUESTION_TEXT, c.SAS_HOF_EMAIL, c.FULL_NAME, c.ETA_REFERENCE_NUMBER, c.PASSPORT_NUMBER);
+            break;
+        case 'Applying for ETA online':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+            await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted('Applying for an ETA');
+            await pages.etaHowAreYouApplyingForYourEta.answerHowAreYouApplying(c.APPLY_ONLINE);
+            await pages.etaWhichPartOfTheEtaApplicationIsYourQuestionAboutOnline.answerQuestionOnline(c.QUESTION_PAYING_FOR_APPLICATION);
+            await pages.etaYourQuestionAndContactDetailsNotSubmitted.completeForm(c.QUESTION_TEXT, c.SAS_HOF_EMAIL, c.FULL_NAME, c.ETA_REFERENCE_NUMBER);
+            break;
+        case 'Question about something else':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.YES);
+            await pages.etaWhatIsYourQuestionAboutSubmitted.answerQuestionAboutSubmitted('Something else');
+            await pages.etaHowDidYouApplyForYourEta.answerHowDidYouApply(c.APPLY_ONLINE);
+            await pages.etaYourQuestionAndContactDetailsSubmitted.completeForm(c.QUESTION_TEXT, c.SAS_HOF_EMAIL, c.FULL_NAME, c.ETA_REFERENCE_NUMBER);
+            break;
+        default:
+            throw new Error(`Unsupported ETA scenario id: ${scenarioDescription}`);
+    }
+
+    await pages.etaCheckYourAnswers.submitQuestion();
+    await pages.etaQuestionSent.assertQuestionSubmitted();
+});
+
+When('I fill out the ETA form to page {string} and then click the ETA guidance link', async ({ pages }, arg: string) => {
+    await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+    await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted('Applying for an ETA');
+    await pages.etaHowAreYouApplyingForYourEta.answerHowAreYouApplying(c.APPLY_USING_IPHONE);
+    await pages.etaWhichPartOfTheEtaApplicationIsYourQuestionAboutApp.answerQuestionApp(c.QUESTION_PAYING_FOR_APPLICATION);
+    await pages.etaYourQuestionAndContactDetailsNotSubmitted.completeFormAndClickGuidanceLink(c.QUESTION_TEXT, c.SAS_HOF_EMAIL, c.FULL_NAME, c.EMPTY_ETA_REFERENCE_NUMBER, c.PASSPORT_NUMBER);
+});
+
+Then('I am navigated to {string} page', async ({ pages }, expectedPageHeaderText: string) => {
+    const actualPageHeaderTextLocator = pages.etaQuestionSent.headerText;
+    await expect(actualPageHeaderTextLocator).toHaveText(expectedPageHeaderText);
+});
+
+Then('I am navigated to electronic travel authorisation ETA page with url {string}', async ({ pages }, ETA_GUIDANCE_URL: string) => {
+    await expect(pages.basePage.page).toHaveURL(ETA_GUIDANCE_URL);
+});
+
+
+//*********************************************************** Validation bdd start from here **************************************************************** */
+When('I choose to navigate to {string} page', async ({ pages }, pageTitle: string) => {
+    switch (pageTitle) {
+        case 'Is your question about an ETA application that has been submitted?':
+            break;
+        case 'What is your question about? (submitted)':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.YES);
+            break;
+        case 'How did you apply for your ETA?':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.YES);
+            await pages.etaWhatIsYourQuestionAboutSubmitted.answerQuestionAboutSubmitted('I have not received a confirmation email');
+            break;
+        case 'Your question and contact details (submitted)':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.YES);
+            await pages.etaWhatIsYourQuestionAboutSubmitted.answerQuestionAboutSubmitted('I have not received a confirmation email');
+            await pages.etaHowDidYouApplyForYourEta.answerHowDidYouApply(c.APPLY_ONLINE);
+            break;
+        case 'What is your question about? (not submitted)':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+            break;
+        case 'How are you applying for your ETA?':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+            await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted('Applying for an ETA');
+            break;
+        case 'Which part of the ETA application is your question about? (app)':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+            await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted('Applying for an ETA');
+            await pages.etaHowAreYouApplyingForYourEta.answerHowAreYouApplying(c.APPLY_USING_IPHONE);
+            break;
+        case 'Which part of the ETA application is your question about? (online)':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+            await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted('Applying for an ETA');
+            await pages.etaHowAreYouApplyingForYourEta.answerHowAreYouApplying(c.APPLY_ONLINE);
+            break;
+        case 'Your question and contact details (not submitted)':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(c.NO);
+            await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted('Something else');
+            break;
+        default:
+            throw new Error(`Unsupported ETA validation page: ${pageTitle}`);
+    }
+});
+
+When('I select continue', async ({ pages }) => {
+    await pages.basePage.clickContinueButton();
+});
+
+Then('I should see {string} error message displayed', async ({ pages }, expectedErrorMessage: string) => {
+    const actualErrorMessageLocator = await pages.basePage.getThereIsAProblemTextErrorText();
+    expect(expectedErrorMessage).toEqual(actualErrorMessageLocator!);
+});
+
+Then('I should see {string} error summary', async ({ pages }, expectedErrorMessage: string) => {
+    const expectedErrorArray = expectedErrorMessage.trim().split('¬');
+
+    const actualText = await pages.basePage.getErrorSummaryListText();
+    const actualErrorArray = actualText!
+        .replaceAll('\t', '') // remove ALL tabs
+        .trim()             // remove leading/trailing whitespace
+        .split(/\r?\n/);    // handle all newline types
+
+    expect(actualErrorArray).toEqual(expectedErrorArray);
+});
+
+When('I select {string} on the {string} page', async ({ pages }, option: string, pageTitle: string) => {
+    switch (pageTitle) {
+        case 'Is your question about an ETA application that has been submitted?':
+            await pages.etaIsYourQuestionAboutAnEtaApplicationThatHasBeenSubmitted.answerQuestionSubmitted(option);
+            break;
+        case 'What is your question about? (submitted)':
+            await pages.etaWhatIsYourQuestionAboutSubmitted.answerQuestionAboutSubmitted(option);
+            break;
+        case 'What is your question about? (not submitted)':
+            await pages.etaWhatIsYourQuestionAboutNotSubmitted.answerQuestionAboutNotSubmitted(option);
+            break;
+        case 'How did you apply for your ETA?':
+            await pages.etaHowDidYouApplyForYourEta.answerHowDidYouApply(option);
+            break;
+        case 'How are you applying for your ETA?':
+            await pages.etaHowAreYouApplyingForYourEta.answerHowAreYouApplying(option);
+            break;
+        case 'Which part of the ETA application is your question about? (app)':
+            await pages.etaWhichPartOfTheEtaApplicationIsYourQuestionAboutApp.answerQuestionApp(option);
+            break;
+        case 'Which part of the ETA application is your question about? (online)':
+            await pages.etaWhichPartOfTheEtaApplicationIsYourQuestionAboutOnline.answerQuestionOnline(option);
+            break;
+        default:
+            throw new Error(`Unsupported ETA validation page: ${pageTitle}`);
+    }
+});
+
+When('I complete {string} ETA contact details with the below details:', async ({ pages }, journey: string, dataTable: DataTable) => {
+    const data = dataTable.rowsHash();
+
+    let question = data['Question'];
+    if (question.toLowerCase().includes("2001 characters")) {
+        const charSize = question.replace(/[^0-9]/g, "");
+        question = pages.basePage.generateRandomAlphabetCharacters(charSize);
+    }
+    const fullName = data['Full name'];
+    const emailAddress = data['Email address'];
+    const etaReferenceNumber = data['ETA reference number'];
+    const passportNumber = data['Passport number'];
+
+    switch (journey) {
+        case 'submitted':
+            await pages.etaYourQuestionAndContactDetailsSubmitted.completeForm(question, emailAddress, fullName, etaReferenceNumber, passportNumber);
+            break;
+        case 'not submitted':
+            await pages.etaYourQuestionAndContactDetailsNotSubmitted.completeForm(question, emailAddress, fullName, undefined, passportNumber);
+            break;
+        default:
+            throw new Error(`Unsupported ETA contact details journey: ${journey}`);
+    }
+});
+
+Then('I am on the {string} ETA page', async ({ pages }, path: string) => {
+    await expect(pages.basePage.page).toHaveURL(new URL(path, pages.basePage.page.url()).toString());
+});
+
+Then('I should see the {string} heading', async ({ pages }, heading: string) => {
+    await pages.basePage.assertHeading(heading);
 });
