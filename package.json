@@ -36,7 +36,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@cucumber/cucumber": "^13.2.1",
     "@cucumber/pretty-formatter": "^4.0.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.5.0",
     "allure-commandline": "^2.46.2",
     "allure-playwright": "^3.16.0",
